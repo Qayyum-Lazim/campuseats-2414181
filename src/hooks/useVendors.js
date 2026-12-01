@@ -1,6 +1,10 @@
 
 import { useEffect, useState } from 'react'
 import { subscribeToVendors } from '../services/vendors.js'
+import {
+  subscribeToVendor,
+  subscribeToMenu,
+} from '../services/vendors.js'
 
 export function useVendors() {
   const [vendors, setVendors] = useState([])

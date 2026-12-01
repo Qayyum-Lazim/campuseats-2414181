@@ -230,4 +230,20 @@ wrap; }
   padding: 0.55rem 1.2rem;
   text-align: center;
   text-decoration: none;
+}.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.dashboard-header .section-title {
+  margin: 0;
+}
+
+.open-now {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }

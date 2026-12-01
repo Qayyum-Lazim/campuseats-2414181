@@ -29,3 +29,8 @@
 - What I asked for:Help me with my personal features
 - What I kept, changed or rejected, and why: I kept the Firestore query using where('category', '==', category) because it filters menu items directly from the database. I also implemented the All option so that it displays every item without applying a filter.
 - One thing the AI got wrong and how I fixed it:Initially, I had category information stored in the vendor document. I realised that each menu item needed its own category field for the filtering query to work correctly, so I checked and updated the menu documents in Firestore.
+## Week 7
+- Tool(s): ChatGPT
+- What I asked for:Help implementing vendor dashboards, order management, admin routes and Firestore features.
+- What I kept, changed or rejected, and why: Kept the suggested code and adjusted the order display to show food names without prices.
+- One thing the AI got wrong and how I fixed it: The AI initially displayed order items incorrectly. I corrected the JSX formatting and CSS alignment.
