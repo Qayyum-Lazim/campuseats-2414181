@@ -13,11 +13,12 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
-// ADDED: New pages for B1–B3.
+import { lazy } from 'react'
 import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
-import DashboardPage from './pages/DashboardPage.jsx'
-import AdminPage from './pages/AdminPage.jsx'
-import SeedPage from './pages/SeedPage.jsx'
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'))
+const SeedPage = lazy(() => import('./pages/SeedPage.jsx'))
 
 function App() {
   return (

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+
+import { useState, useMemo } from 'react'
 import { Link, useParams } from 'react-router'
 import MenuList from '../components/MenuList.jsx'
 import {
@@ -6,17 +7,21 @@ import {
   ErrorMessage,
 } from '../components/Status.jsx'
 import { useVendor } from '../hooks/useVendor.js'
+import { filterByCategory } from '../features.js'
+import { useState, useMemo } from 'react'
+import { filterByCategory } from '../features.js'
 
 function VendorPage() {
   const { id } = useParams()
   const [category, setCategory] = useState('All')
 
+  // Get the vendor and its complete menu.
   const {
     vendor,
     menu,
     loading,
     error,
-  } = useVendor(id, category)
+  } = useVendor(id)
 
   if (loading) return <Loading />
 
@@ -38,7 +43,7 @@ function VendorPage() {
     )
   }
 
-  // ADDED: Attach vendor information to each menu item.
+  // Attach vendor information to each menu item.
   const items = menu.map((item) => ({
     ...item,
     vendorName: vendor.name,
@@ -53,6 +58,11 @@ function VendorPage() {
         ),
       ]
 
+  // B4: Filter menu items using useMemo.
+  const filteredItems = useMemo(() => {
+    return filterByCategory(items, category)
+  }, [items, category])
+
   return (
     <section>
       <Link to="/">← All vendors</Link>
@@ -65,9 +75,8 @@ function VendorPage() {
         {vendor.location} · {vendor.openHours}
       </p>
 
-      {/* Existing category filter is preserved. */}
       <MenuList
-        items={items}
+        items={filteredItems}
         categories={categories}
         selectedCategory={category}
         onSelectCategory={setCategory}

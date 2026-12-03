@@ -5,8 +5,8 @@ import {
   subscribeToMenu,
 } from '../services/vendors.js'
 
-// One vendor plus its category-filtered menu, both live.
-export function useVendor(vendorId, category = 'All') {
+// Subscribe to one vendor and its complete menu.
+export function useVendor(vendorId) {
   const [vendor, setVendor] = useState(undefined)
   const [menu, setMenu] = useState([])
   const [error, setError] = useState(null)
@@ -22,19 +22,20 @@ export function useVendor(vendorId, category = 'All') {
       (err) => setError(err.message)
     )
 
+    // Get all menu items without filtering by category.
     const stopMenu = subscribeToMenu(
       vendorId,
-      category,
+      'All',
       setMenu,
       (err) => setError(err.message)
     )
 
-    // Clean up both Firestore listeners
+    // Clean up both Firestore listeners.
     return () => {
       stopVendor()
       stopMenu()
     }
-  }, [vendorId, category])
+  }, [vendorId])
 
   return {
     vendor,

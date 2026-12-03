@@ -1,0 +1,152 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Check whether a user is signed in.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Check whether the signed-in user owns a user document.
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Reference to the current user's profile.
+    function userDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    // Check whether the current user is an admin.
+    function isAdmin() {
+      return signedIn()
+        && exists(userDoc())
+        && get(userDoc()).data.role == 'admin';
+    }
+
+    // Get the owner UID of a vendor.
+    function vendorOwner(vendorId) {
+      return get(
+        /databases/$(database)/documents/vendors/$(vendorId)
+      ).data.ownerUid;
+    }
+
+    // --------------------------------
+    // USERS
+    // --------------------------------
+
+    match /users/{uid} {
+
+      allow read: if isUser(uid) || isAdmin();
+
+      // New accounts can only register as students.
+      allow create: if isUser(uid)
+        && request.resource.data.role == 'student';
+
+      // Users cannot change their own role.
+      allow update: if isAdmin()
+        || (
+          isUser(uid)
+          && request.resource.data.role == resource.data.role
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // --------------------------------
+    // VENDORS
+    // --------------------------------
+
+    match /vendors/{vendorId} {
+
+      // Public users can read approved shops.
+      // Admins and owners can read their relevant shop.
+      allow read: if resource.data.approved == true
+        || isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+        );
+
+      // A signed-in user can apply with a pending shop.
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.approved == false
+        );
+
+      // Only admin or the existing owner can update.
+      // The owner cannot change approval or ownership.
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.approved == resource.data.approved
+          && request.resource.data.ownerUid == resource.data.ownerUid
+        );
+
+      allow delete: if isAdmin();
+
+      // --------------------------------
+      // MENU SUBCOLLECTION
+      // --------------------------------
+
+      match /menu/{itemId} {
+
+        allow read: if true;
+
+        // Only admin or the shop owner can manage menu items.
+        allow write: if isAdmin()
+          || (
+            signedIn()
+            && vendorOwner(vendorId) == request.auth.uid
+          );
+      }
+    }
+
+    // --------------------------------
+    // ORDERS
+    // --------------------------------
+
+    match /orders/{orderId} {
+
+      // Students read their own orders.
+      // Vendors read orders belonging to their shop.
+      // Admins can read all orders.
+      allow read: if signedIn()
+        && (
+          resource.data.studentUid == request.auth.uid
+          || resource.data.vendorOwnerUid == request.auth.uid
+          || isAdmin()
+        );
+
+      // TODO 4: Student can create their own order.
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'Received'
+        && request.resource.data.vendorOwnerUid
+          == vendorOwner(request.resource.data.vendorId);
+
+      // TODO 5: Vendor can update only the order status.
+      allow update: if signedIn()
+        && resource.data.vendorOwnerUid == request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['status']);
+
+      // TODO 6: Student can update only pickupTime,
+      // and only while the order is Received.
+      allow update: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received'
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['pickupTime']);
+
+      // Student can cancel only their own Received order.
+      allow delete: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received';
+    }
+  }
+}
