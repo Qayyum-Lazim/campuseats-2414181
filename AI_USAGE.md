@@ -34,3 +34,8 @@
 - What I asked for:Help implementing vendor dashboards, order management, admin routes and Firestore features.
 - What I kept, changed or rejected, and why: Kept the suggested code and adjusted the order display to show food names without prices.
 - One thing the AI got wrong and how I fixed it: The AI initially displayed order items incorrectly. I corrected the JSX formatting and CSS alignment.
+## Week 8
+- Tool(s):None
+- What I asked for:
+- What I kept, changed or rejected, and why:
+- One thing the AI got wrong and how I fixed it:
